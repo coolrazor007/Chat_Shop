@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chatshop-strip-thinking"              # distribution name, use hyphens
+version = "0.1.0"
+description = "Utilities to strip and stream <think> tags from LLM responses"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"
+authors = [{ name = "Razor", email = "tim@ephillips.net" }]
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["chatshop", "chatshop.*"]
+
+[project.optional-dependencies]
+test = ["pytest"]

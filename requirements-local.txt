@@ -1,0 +1,3 @@
+# Local editable installs for the workspace packages
+-e ./packages/chatshop_llm_call
+-e ./packages/chatshop_strip_thinking

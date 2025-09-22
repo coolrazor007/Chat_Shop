@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chatshop_api"
+version = "0.1.0"
+description = "FastAPI application layer for Chat Shop (routers, DI, middleware, lifespan)."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "ChatShop Team" }]
+dependencies = [
+  "fastapi>=0.110,<1.0",
+  "uvicorn[standard]>=0.28,<1.0",
+  "chatshop_core>=0.1.0",
+  "chatshop_db>=0.1.0",
+  "chatshop_integration>=0.1.0",
+  "chatshop_config>=0.1.0",
+  "chatshop_logging>=0.1.0"
+]
+
+[project.urls]
+Homepage = "https://example.com/chatshop"
+Repository = "https://example.com/chatshop/repo"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["chatshop*"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]

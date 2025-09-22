@@ -13,3 +13,7 @@ def livez():
 @router.get("/readyz")
 def readyz():
     return {"status": "ready"}
+
+@router.get("/welcome")
+def welcome():
+    return {"message": "Welcome to the Demo Marketplace"}

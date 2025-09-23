@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Marketplace Frontend</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1 id="welcomeMessage">Welcome</h1>
+    <div class="config">
+      <label for="apiBaseInput">API Base URL:</label>
+      <input id="apiBaseInput" type="text" placeholder="http://127.0.0.1:8000/v1">
+      <button id="saveApiBaseBtn">Save</button>
+      <span id="apiBaseStatus" class="muted"></span>
+    </div>
+  </header>
+  <main>
+
+  <section id="authSection">
+    <h2>Authentication</h2>
+    <div id="authControls" class="row">
+      <div class="card">
+        <h3>Login</h3>
+        <label>Username <input id="usernameInput" type="text" value="user"></label>
+        <label>Password <input id="passwordInput" type="password" value="userpass"></label>
+        <button id="loginBtn">Login</button>
+        <p class="muted">Use "admin"/"adminpass" for admin</p>
+      </div>
+      <div class="card">
+        <h3>Session</h3>
+        <p>Role: <strong id="roleLabel">guest</strong></p>
+        <p>Session ID: <code id="sessionIdLabel">—</code></p>
+        <button id="logoutBtn" disabled>Logout</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="catalogSection">
+    <h2>Catalog</h2>
+    <div class="row">
+      <div class="card">
+        <h3>Categories</h3>
+        <ul id="categoryList"></ul>
+        <div id="adminCategoryControls" class="admin-only">
+          <h4>Admin: Manage Categories</h4>
+          <label>Name <input id="newCategoryName" type="text" placeholder="Gloves"></label>
+          <button id="addCategoryBtn" disabled>Add Category</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Products</h3>
+        <div class="row">
+          <label>Filter by Category
+            <select id="categoryFilter">
+              <option value="">All</option>
+            </select>
+          </label>
+          <button id="reloadProductsBtn">Reload</button>
+        </div>
+        <div id="productList" class="grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cartSection">
+    <h2>Your Cart (User only)</h2>
+    <div id="cartContainer"></div>
+    <div id="checkoutControls" class="row">
+      <label>Payment Method
+        <select id="paymentMethod">
+          <option value="upi">UPI</option>
+          <option value="debit_card">Debit Card</option>
+          <option value="net_banking">Net Banking</option>
+          <option value="paypal">PayPal</option>
+        </select>
+      </label>
+      <button id="checkoutBtn">Checkout</button>
+    </div>
+  </section>
+
+  <section id="messagesSection">
+    <h2>Messages</h2>
+    <div id="messages"></div>
+  </section>
+
+  </main>
+  <footer>
+    <p>Frontend for Demo Marketplace. Backend endpoints under /v1.</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

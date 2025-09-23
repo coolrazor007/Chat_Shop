@@ -80,6 +80,13 @@ function parseEnvText(text) {
   return out;
 }
 
+// Currency formatting (USD)
+const usdFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+function formatUSD(value) {
+  const n = Number(value || 0);
+  return usdFormatter.format(n);
+}
+
 /**
  * Load API_BASE from a local .env file in the frontend directory (if present).
  * Precedence:
@@ -203,9 +210,67 @@ function renderCategories(categories) {
     li.appendChild(label);
 
     if (state.role === "admin") {
+      // Edit button
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "Edit";
+      editBtn.className = "small";
+
+      // Delete button
       const delBtn = document.createElement("button");
       delBtn.textContent = "Delete";
       delBtn.className = "danger small";
+
+      editBtn.addEventListener("click", () => {
+        // Inline editor
+        const editor = document.createElement("span");
+        editor.className = "row";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = c.name;
+        input.placeholder = "New name";
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "small";
+        saveBtn.textContent = "Save";
+        const cancelBtn = document.createElement("button");
+        cancelBtn.className = "small";
+        cancelBtn.textContent = "Cancel";
+
+        // Toggle visibility
+        label.style.display = "none";
+        editBtn.style.display = "none";
+        delBtn.style.display = "none";
+
+        editor.appendChild(input);
+        editor.appendChild(saveBtn);
+        editor.appendChild(cancelBtn);
+        li.appendChild(editor);
+
+        cancelBtn.addEventListener("click", () => {
+          editor.remove();
+          label.style.display = "";
+          editBtn.style.display = "";
+          delBtn.style.display = "";
+        });
+
+        saveBtn.addEventListener("click", async () => {
+          const newName = input.value.trim();
+          if (!newName) {
+            showMessage("error", "Category name required");
+            return;
+          }
+          try {
+            const updated = await apiFetch(`/admin/categories/${encodeURIComponent(c.id)}`, {
+              method: "PATCH",
+              body: JSON.stringify({ name: newName }),
+            });
+            showMessage("success", `Renamed category ${c.id} -> ${updated.name}`);
+            await loadCategories();
+          } catch (e) {
+            // error already reported
+          }
+        });
+      });
+
       delBtn.addEventListener("click", async () => {
         try {
           await apiFetch(`/admin/categories/${encodeURIComponent(c.id)}`, { method: "DELETE" });
@@ -216,6 +281,8 @@ function renderCategories(categories) {
           // error already reported
         }
       });
+
+      li.appendChild(editBtn);
       li.appendChild(delBtn);
     }
     els.categoryList.appendChild(li);
@@ -261,7 +328,7 @@ function renderProducts(products) {
     title.textContent = p.name;
     const price = document.createElement("div");
     price.className = "price";
-    price.textContent = `Rs. ${p.price}`;
+    price.textContent = formatUSD(p.price);
     const meta = document.createElement("div");
     meta.className = "muted small";
     meta.textContent = `#${p.id} • category: ${p.category_id}`;
@@ -335,7 +402,7 @@ function renderCart(cart) {
       left.textContent = `${it.name} (x${it.quantity})`;
       const mid = document.createElement("div");
       mid.className = "muted";
-      mid.textContent = `Rs. ${it.unit_price} • Subtotal: Rs. ${it.subtotal}`;
+      mid.textContent = `${formatUSD(it.unit_price)} • Subtotal: ${formatUSD(it.subtotal)}`;
       const right = document.createElement("div");
       const rm = document.createElement("button");
       rm.className = "danger small";
@@ -358,7 +425,7 @@ function renderCart(cart) {
   }
   const total = document.createElement("div");
   total.className = "cart-total";
-  total.textContent = `Total: Rs. ${cart.total || 0}`;
+  total.textContent = `Total: ${formatUSD(cart.total || 0)}`;
   container.appendChild(total);
 
   els.cartContainer.innerHTML = "";
@@ -382,6 +449,9 @@ async function handleLogin() {
     state.role = data.role || "guest";
     updateAuthUI();
     showMessage("success", `Logged in as ${data.username} (${state.role})`);
+    // Reload role-dependent UI so admin controls appear
+    await loadCategories();
+    await loadProducts();
     await loadCart();
   } catch (e) {
     // error already shown
@@ -399,6 +469,9 @@ async function handleLogout() {
     state.sessionId = null;
     state.role = "guest";
     updateAuthUI();
+    // Reload role-dependent UI so admin controls are removed
+    await loadCategories();
+    await loadProducts();
     await loadCart();
   }
 }
@@ -430,7 +503,12 @@ async function handleCheckout() {
       method: "POST",
       body: JSON.stringify({ payment_method: method }),
     });
-    showMessage("success", res.message || "Checkout complete");
+    const total = typeof res?.total === "number" ? res.total : null;
+    const methodLabel = method.replace(/_/g, " ");
+    const msg = total != null
+      ? `Checkout complete via ${methodLabel}. Total: ${formatUSD(total)}`
+      : "Checkout complete";
+    showMessage("success", msg);
     await loadCart(); // cart clears on successful checkout
   } catch (e) {
     // shown already

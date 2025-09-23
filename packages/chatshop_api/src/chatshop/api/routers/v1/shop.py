@@ -34,6 +34,9 @@ class AddCategoryRequest(BaseModel):
     name: str
     id: Optional[str] = None
 
+class UpdateCategoryRequest(BaseModel):
+    name: str
+
 class AddItemRequest(BaseModel):
     product_id: str
     quantity: int = Field(gt=0)
@@ -205,6 +208,20 @@ def add_category(
     categories[cid] = {"id": cid, "name": req.name}
     request.app.state.categories = categories
     return CategoryDTO(**categories[cid])
+
+@router.patch("/admin/categories/{category_id}", response_model=CategoryDTO)
+def update_category(
+    req: UpdateCategoryRequest,
+    request: Request,
+    category_id: str = Path(...),
+    session: Dict[str, Any] = Depends(require_admin_session),
+) -> CategoryDTO:
+    categories: Dict[str, Dict[str, Any]] = getattr(request.app.state, "categories", {})
+    if category_id not in categories:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
+    categories[category_id]["name"] = req.name
+    request.app.state.categories = categories
+    return CategoryDTO(**categories[category_id])
 
 @router.delete("/admin/categories/{category_id}")
 def delete_category(
